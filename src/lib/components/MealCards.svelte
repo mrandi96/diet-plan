@@ -1,28 +1,49 @@
 <script lang="ts">
 	import * as Card from "$lib/components/ui/card";
 	import { Button } from "$lib/components/ui/button";
-	import { Coffee, Sun, Moon, UtensilsCrossed, Check } from "@lucide/svelte";
+	import { Coffee, Sun, Moon, UtensilsCrossed, Check, Info } from "@lucide/svelte";
+	import type { Meal } from "$lib/stores/planStore.svelte";
 
-	let meals = $state([
-		{ name: "Breakfast", plan: "Oatmeal with Berries", logged: true, icon: Coffee, color: "border-primary/20 bg-primary/5" },
-		{ name: "Lunch", plan: "Quinoa Salad with Chickpeas", logged: false, icon: Sun, color: "border-secondary/50 bg-secondary/10" },
-		{ name: "Dinner", plan: "Baked Salmon with Asparagus", logged: false, icon: Moon, color: "border-primary/20 bg-primary/5" },
-		{ name: "Snacks", plan: "Almonds & Apple", logged: false, icon: UtensilsCrossed, color: "border-secondary/50 bg-secondary/10" }
-	]);
+	let { meals = [], onToggle } = $props<{ meals?: Meal[], onToggle: (name: string) => void }>();
 
-	function toggleLog(name: string) {
-		const meal = meals.find(m => m.name === name);
-		if (meal) meal.logged = !meal.logged;
+	const icons = {
+		"Breakfast": Coffee,
+		"Lunch": Sun,
+		"Dinner": Moon,
+		"Snacks": UtensilsCrossed
+	};
+
+	const colors = {
+		"Breakfast": "border-primary/20 bg-primary/5",
+		"Lunch": "border-secondary/50 bg-secondary/10",
+		"Dinner": "border-primary/20 bg-primary/5",
+		"Snacks": "border-secondary/50 bg-secondary/10"
+	};
+
+	function openInfo(plan: string) {
+		const query = encodeURIComponent(`${plan} recipe how to cook`);
+		window.open(`https://www.google.com/search?q=${query}`, '_blank');
 	}
 </script>
 
 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 	{#each meals as meal}
-		<Card.Root class="border-2 shadow-sm overflow-hidden flex flex-col transition-all {meal.color}">
+		{@const Icon = icons[meal.name as keyof typeof icons] || UtensilsCrossed}
+		{@const colorClass = colors[meal.name as keyof typeof colors] || "border-muted bg-muted/20"}
+		<Card.Root class="border-2 shadow-sm overflow-hidden flex flex-col transition-all {colorClass}">
 			<Card.Header class="pb-2 flex-none">
 				<div class="flex justify-between items-center h-10">
-					<div class="p-2 rounded-lg bg-primary/10 text-primary">
-						<meal.icon class="h-6 w-6" />
+					<div class="flex items-center gap-2">
+						<div class="p-2 rounded-lg bg-primary/10 text-primary">
+							<Icon class="h-6 w-6" />
+						</div>
+						<button 
+							class="text-muted-foreground hover:text-primary transition-colors"
+							onclick={() => openInfo(meal.plan)}
+							title="View recipe & info"
+						>
+							<Info class="h-4 w-4" />
+						</button>
 					</div>
 					{#if meal.logged}
 						<div class="rounded-full bg-primary text-primary-foreground p-1.5 shadow-sm">
@@ -40,7 +61,7 @@
 					variant={meal.logged ? "outline" : "default"} 
 					size="sm" 
 					class="w-full rounded-full transition-all"
-					onclick={() => toggleLog(meal.name)}
+					onclick={() => onToggle(meal.name)}
 				>
 					{meal.logged ? "Logged" : "Log Meal"}
 				</Button>

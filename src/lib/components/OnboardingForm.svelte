@@ -3,8 +3,9 @@
 	import { Button } from "$lib/components/ui/button";
 	import { ArrowRight, ArrowLeft, Check, Calculator, Target, Calendar } from "@lucide/svelte";
 	import { fade, fly } from "svelte/transition";
+	import type { UserProfile } from "$lib/stores/planStore.svelte";
 
-	let { onComplete } = $props<{ onComplete: (name: string) => void }>();
+	let { onComplete } = $props<{ onComplete: (profile: UserProfile) => void }>();
 
 	let step = $state(1);
 	let data = $state({
@@ -15,7 +16,79 @@
 		age: 28,
 		activity: "moderate",
 		targetWeight: 70, // stored in kg
-		duration: 8
+		duration: 8,
+		country: "",
+		city: "",
+		budget: "moderate" as "budget" | "moderate" | "premium"
+	});
+
+	let countries = $state<string[]>([]);
+	let cities = $state<string[]>([]);
+	let isLoadingLocations = $state(false);
+
+	let countrySearch = $state("");
+	let citySearch = $state("");
+	let showCountryList = $state(false);
+	let showCityList = $state(false);
+
+	let filteredCountries = $derived(
+		countries.filter(c => c.toLowerCase().includes(countrySearch.toLowerCase()))
+	);
+
+	let filteredCities = $derived(
+		cities.filter(c => c.toLowerCase().includes(citySearch.toLowerCase()))
+	);
+
+	$effect(() => {
+		fetchCountries();
+	});
+
+	async function fetchCountries() {
+		try {
+			const res = await fetch('https://countriesnow.space/api/v0.1/countries/iso');
+			const json = await res.json();
+			countries = json.data.map((c: any) => c.name).sort();
+		} catch (e) {
+			console.error('Failed to fetch countries', e);
+		}
+	}
+
+	async function fetchCities(country: string) {
+		if (!country) return;
+		isLoadingLocations = true;
+		try {
+			const res = await fetch('https://countriesnow.space/api/v0.1/countries/cities', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ country })
+			});
+			const json = await res.json();
+			cities = json.data.sort();
+		} catch (e) {
+			console.error('Failed to fetch cities', e);
+		} finally {
+			isLoadingLocations = false;
+		}
+	}
+
+	function selectCountry(name: string) {
+		data.country = name;
+		countrySearch = name;
+		showCountryList = false;
+	}
+
+	function selectCity(name: string) {
+		data.city = name;
+		citySearch = name;
+		showCityList = false;
+	}
+
+	$effect(() => {
+		if (data.country) {
+			fetchCities(data.country);
+			data.city = ""; 
+			citySearch = "";
+		}
 	});
 
 	// Conversions
@@ -239,6 +312,89 @@
 					</div>
 
 					<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+						<!-- Country Combobox -->
+						<div class="space-y-4 relative">
+							<label for="country" class="text-sm font-semibold">Country</label>
+							<div class="relative">
+								<input 
+									type="text" 
+									id="country" 
+									bind:value={countrySearch}
+									onfocus={() => showCountryList = true}
+									onblur={() => setTimeout(() => showCountryList = false, 200)}
+									placeholder="Search country..."
+									class="w-full p-3 rounded-xl border-2 border-muted focus:border-primary focus:outline-none transition-all bg-background"
+								/>
+								{#if showCountryList && filteredCountries.length > 0}
+									<div class="absolute z-50 w-full mt-1 max-h-60 overflow-y-auto bg-background border-2 border-muted rounded-xl shadow-lg">
+										{#each filteredCountries as country}
+											<button 
+												class="w-full text-left px-4 py-2 hover:bg-primary/10 transition-colors text-sm"
+												onclick={() => selectCountry(country)}
+											>
+												{country}
+											</button>
+										{/each}
+									</div>
+								{/if}
+							</div>
+						</div>
+
+						<!-- City Combobox -->
+						<div class="space-y-4 relative">
+							<label for="city" class="text-sm font-semibold">
+								City 
+								{#if isLoadingLocations}
+									<span class="text-[10px] text-primary animate-pulse ml-2">Loading...</span>
+								{/if}
+							</label>
+							<div class="relative">
+								<input 
+									type="text" 
+									id="city" 
+									bind:value={citySearch}
+									disabled={!data.country || isLoadingLocations}
+									onfocus={() => showCityList = true}
+									onblur={() => setTimeout(() => showCityList = false, 200)}
+									placeholder={!data.country ? "Select country first" : "Search city..."}
+									class="w-full p-3 rounded-xl border-2 border-muted focus:border-primary focus:outline-none transition-all bg-background disabled:opacity-50"
+								/>
+								{#if showCityList && filteredCities.length > 0}
+									<div class="absolute z-50 w-full mt-1 max-h-60 overflow-y-auto bg-background border-2 border-muted rounded-xl shadow-lg">
+										{#each filteredCities as city}
+											<button 
+												class="w-full text-left px-4 py-2 hover:bg-primary/10 transition-colors text-sm"
+												onclick={() => selectCity(city)}
+											>
+												{city}
+											</button>
+										{/each}
+									</div>
+								{/if}
+							</div>
+						</div>
+					</div>
+
+					<div class="space-y-4">
+						<label class="text-sm font-semibold">Meal Budget</label>
+						<div class="grid grid-cols-3 gap-3">
+							{#each [
+								{ id: "budget", label: "Budget", desc: "Cost-effective" },
+								{ id: "moderate", label: "Moderate", desc: "Balanced" },
+								{ id: "premium", label: "Premium", desc: "High quality" }
+							] as b}
+								<button 
+									onclick={() => data.budget = b.id as any}
+									class="text-left p-3 rounded-2xl border-2 transition-all {data.budget === b.id ? 'border-primary bg-primary/10 text-primary' : 'border-muted hover:border-primary/50 text-foreground'}"
+								>
+									<p class="font-bold text-xs">{b.label}</p>
+									<p class="text-[10px] text-muted-foreground">{b.desc}</p>
+								</button>
+							{/each}
+						</div>
+					</div>
+
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
 						<div class="space-y-4">
 							<label for="target" class="text-sm font-semibold">Target Weight ({data.unit === 'metric' ? 'kg' : 'lbs'})</label>
 							<div class="relative">
@@ -324,7 +480,7 @@
 
 			<div class="pt-8 space-x-4">
 				<Button variant="ghost" onclick={prevStep}>Review Goals</Button>
-				<Button onclick={() => onComplete(data.name)} size="lg" class="rounded-full px-12 bg-foreground text-background hover:bg-foreground/90">
+				<Button onclick={() => onComplete($state.snapshot(data))} size="lg" class="rounded-full px-12 bg-foreground text-background hover:bg-foreground/90">
 					Start My Journey
 				</Button>
 			</div>

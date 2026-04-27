@@ -10,7 +10,6 @@
 
 	const navItems = [
 		{ name: "Dashboard", href: "/" },
-		{ name: "Meal Planner", href: "/planner" },
 		{ name: "Statistics", href: "/stats" },
 	];
 </script>
@@ -18,7 +17,7 @@
 <ModeWatcher />
 
 <div class="flex min-h-screen flex-col bg-background/50">
-	<header class="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60">
+	<header class="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60 border-b border-border/40">
 		<div class="container mx-auto flex h-16 items-center justify-between px-4">
 			<div class="flex items-center gap-8">
 				<a href="/" class="flex items-center space-x-2">
@@ -79,7 +78,7 @@
 	<footer class="border-t py-6 md:py-0">
 		<div class="container mx-auto flex flex-col items-center justify-between gap-4 md:h-24 md:flex-row px-4">
 			<p class="text-center text-sm leading-loose text-muted-foreground md:text-left">
-				Built with Svelte 5 and shadcn-svelte.
+				Built with Svelte 5 & AI.
 			</p>
 		</div>
 	</footer>
