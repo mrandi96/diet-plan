@@ -22,7 +22,7 @@
 		<button class="text-sm text-primary font-medium hover:underline">View Full Calendar</button>
 	</div>
 
-	<div class="flex gap-3 overflow-x-auto pb-4 scrollbar-hide md:grid md:grid-cols-7 md:overflow-visible">
+	<div class="flex gap-3 overflow-x-auto pt-2 pb-6 px-2 scrollbar-hide md:grid md:grid-cols-7 md:overflow-visible">
 		{#each week as item}
 			<Card.Root class="min-w-[100px] border-none shadow-sm transition-all hover:scale-105 {item.active ? 'bg-primary text-primary-foreground' : 'bg-background'}">
 				<Card.Content class="p-4 flex flex-col items-center text-center space-y-2">

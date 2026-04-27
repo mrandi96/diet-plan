@@ -54,6 +54,10 @@
 				<section>
 					<DailyLog {activities} />
 				</section>
+
+				<section>
+					<WaterTracker />
+				</section>
 				
 				<section class="space-y-4">
 					<h2 class="text-2xl font-semibold px-1">Today's Meals</h2>
@@ -62,10 +66,6 @@
 			</div>
 
 			<div class="space-y-8">
-				<section>
-					<WaterTracker />
-				</section>
-				
 				<section class="bg-secondary/20 p-6 rounded-3xl border border-secondary/30">
 					<h3 class="font-bold text-lg mb-2">Nutritional Insight</h3>
 					<p class="text-sm text-muted-foreground leading-relaxed">
