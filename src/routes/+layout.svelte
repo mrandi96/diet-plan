@@ -3,31 +3,33 @@
 	import { ModeWatcher } from "mode-watcher";
 	import { Button } from "$lib/components/ui/button";
 	import * as Sheet from "$lib/components/ui/sheet";
-	import { Menu } from "@lucide/svelte";
+	import { Menu, Leaf } from "@lucide/svelte";
 	import ThemeToggle from "$lib/components/theme-toggle.svelte";
 
 	let { children } = $props();
 
 	const navItems = [
-		{ name: "Home", href: "/" },
-		{ name: "About", href: "/about" },
-		{ name: "Services", href: "/services" },
-		{ name: "Contact", href: "/contact" },
+		{ name: "Dashboard", href: "/" },
+		{ name: "Meal Planner", href: "/planner" },
+		{ name: "Statistics", href: "/stats" },
 	];
 </script>
 
 <ModeWatcher />
 
-<div class="flex min-h-screen flex-col">
-	<header class="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-		<div class="container mx-auto flex h-14 items-center justify-between px-4">
-			<div class="flex items-center gap-6">
+<div class="flex min-h-screen flex-col bg-background/50">
+	<header class="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60">
+		<div class="container mx-auto flex h-16 items-center justify-between px-4">
+			<div class="flex items-center gap-8">
 				<a href="/" class="flex items-center space-x-2">
-					<span class="font-bold sm:inline-block">DIET PLAN</span>
+					<div class="bg-primary p-1.5 rounded-lg">
+						<Leaf class="h-5 w-5 text-primary-foreground" />
+					</div>
+					<span class="font-bold text-xl tracking-tight text-foreground">VitaFlow</span>
 				</a>
-				<nav class="hidden md:flex items-center space-x-6 text-sm font-medium">
+				<nav class="hidden md:flex items-center space-x-8 text-sm font-medium">
 					{#each navItems as item}
-						<a href={item.href} class="transition-colors hover:text-foreground/80 text-foreground/60">{item.name}</a>
+						<a href={item.href} class="transition-colors hover:text-primary text-foreground/60">{item.name}</a>
 					{/each}
 				</nav>
 			</div>
